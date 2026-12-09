@@ -15,8 +15,8 @@ Figures:
   1. Power spectrum of buoy temperature.
   2. The spectrum close up around one day and half a day, above the tide's.
   3. The leading EOF patterns by hour of day.
-  4. Every day by hour: measured (with the time of the higher high tide), the
-     daily warming mode, and the rest.
+  4. Every day by hour: measured, the daily warming mode, and the rest, with
+     the times of the higher high and lower low tides.
   5. The size of daily warming through the record.
 
 Run:  python s04_spectrum_eof.py [--refresh]
@@ -30,6 +30,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.lines import Line2D
 from scipy import signal, stats
 
 import common as c
@@ -93,20 +94,22 @@ def day_by_hour(table):
     return anom, sst
 
 
-def higher_high_times(table, refresh=False):
-    """Clock time (PST) of each higher high tide: the taller of each pair of high tides.
+def extreme_tide_times(table, kind, refresh=False):
+    """Clock time (PST) of each higher high tide (kind "H") or lower low tide (kind "L").
 
-    Returns day and decimal hour, with a blank row wherever the line should
-    break: when the time wraps past midnight, or when the taller tide of the
-    pair switches from one high tide to the other.
+    The higher high tide is the taller of each pair of high tides; the lower
+    low tide is the lower of each pair of low tides. Returns day and decimal
+    hour, with a blank row wherever the line should break: when the time wraps
+    past midnight, or when the more extreme tide of the pair switches from one
+    tide to the other.
     """
     hilo = c.load_high_low(
         table.index[0] - pd.Timedelta(days=2), table.index[-1] + pd.Timedelta(days=2), refresh
     )
-    high = hilo[hilo["type"] == "H"]
-    height = high["height"]
-    taller = high[(height > height.shift(1)) & (height > height.shift(-1))]
-    clock = (taller.index + PST).tz_localize(None)
+    tides = hilo[hilo["type"] == kind]
+    height = tides["height"] if kind == "H" else -tides["height"]
+    extreme = tides[(height > height.shift(1)) & (height > height.shift(-1))]
+    clock = (extreme.index + PST).tz_localize(None)
     out = pd.DataFrame({"day": clock.normalize(), "hour": clock.hour + clock.minute / 60})
     jump = out["hour"].diff().abs() > 3
     out.loc[jump, "segment"] = 1
@@ -267,7 +270,7 @@ def fig3_patterns(patterns, share):
     c.save(fig, "s04_fig3_eof_patterns.png")
 
 
-def fig4_split(anom, patterns, amps, high_tide):
+def fig4_split(anom, patterns, amps, high_tide, low_tide):
     mode1 = np.outer(amps[0], patterns[0])
     panels = [
         ("Measured: temperature minus its daily average", anom.values),
@@ -284,17 +287,24 @@ def fig4_split(anom, patterns, amps, high_tide):
         ax.set_title(title)
         ax.set_yticks([0, 6, 12, 18, 24], labels=["midnight", "6 am", "noon", "6 pm", "midnight"])
         ax.grid(False)
-    # Time of the higher high tide on the measured panel. Each day is one
-    # column, so the line sits at the middle of the column.
-    shown = high_tide[(high_tide["day"] >= anom.index[0]) & (high_tide["day"] <= anom.index[-1])]
-    axes[0].plot(
-        mdates.date2num(shown["day"]) + 0.5, shown["hour"], color=c.INK, lw=1.3,
-        path_effects=[patheffects.withStroke(linewidth=3, foreground="white")],
-    )
-    axes[0].annotate(
-        "Black line: time of the higher high tide", xy=(1, 1), xycoords="axes fraction",
-        xytext=(0, 6), textcoords="offset points", ha="right", va="bottom",
-        fontsize=9, color=c.INK_2,
+    # Tide times on the measured and leftover panels. Each day is one column,
+    # so the lines sit at the middle of the column.
+    tides = [
+        (high_tide, "-", "Higher high tide"),
+        (low_tide, (0, (3, 2)), "Lower low tide"),
+    ]
+    halo = [patheffects.withStroke(linewidth=3, foreground="white")]
+    for ax in (axes[0], axes[2]):
+        for times, style, _ in tides:
+            shown = times[(times["day"] >= anom.index[0]) & (times["day"] <= anom.index[-1])]
+            ax.plot(
+                mdates.date2num(shown["day"]) + 0.5, shown["hour"], color=c.INK, lw=1.3,
+                ls=style, path_effects=halo,
+            )
+    axes[0].legend(
+        handles=[Line2D([], [], color=c.INK, lw=1.3, ls=style, label=label) for _, style, label in tides],
+        title=f"Predicted tide time\n({c.TIDE_STATION_NAME})", alignment="left",
+        loc="upper left", bbox_to_anchor=(1.01, 1.02), handlelength=2.4,
     )
     axes[1].set_ylabel("Hour of day (Pacific Standard Time)")
     axes[2].xaxis_date()
@@ -403,7 +413,10 @@ def main():
     fig1_spectrum(f, p_temp, ci, shares)
     fig2_sun_or_tide(f, p_temp, p_tide)
     fig3_patterns(patterns, share)
-    fig4_split(anom, patterns, amps, higher_high_times(table, args.refresh))
+    fig4_split(
+        anom, patterns, amps,
+        extreme_tide_times(table, "H", args.refresh), extreme_tide_times(table, "L", args.refresh),
+    )
     fig5_diel_size(sizes)
     print_summary(table, f, p_temp, p_tide, ci, segments, shares, share, sizes, patterns)
 

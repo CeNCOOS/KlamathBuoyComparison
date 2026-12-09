@@ -279,13 +279,16 @@ shape every day, stronger or weaker. The bottom panel is what is left. It has
 no steady time of day, which is what the tide and passing water masses would
 leave.
 
-The black line on the top panel is the time of the higher high tide, the
-taller of each day's two high tides (Crescent City prediction). It arrives
-about 50 minutes later each day, then jumps back when the other high tide
-becomes the taller one, roughly every two weeks. From July to October the
-warm afternoon band stays put while the line sweeps through it. From late
-November the warm patches sit on the line instead: the buoy is warmest near
-the higher high tide, when the sea has pushed the colder river water back.
+The lines on the top and bottom panels are tide times (Crescent City
+prediction). The solid line is the higher high tide, the taller of each day's
+two high tides. The dashed line is the lower low tide, the lower of the two
+low tides, about seven hours later. Both arrive about 50 minutes later each
+day, then jump back roughly every two weeks when the other tide of the pair
+takes over. From July to October the warm afternoon band in the top panel
+stays put while the lines sweep through it. From late November the pattern
+follows the lines instead: the buoy is warmest near the higher high tide,
+when the sea has pushed the colder river water back, and coolest around the
+lower low tide.
 
 ### The size of daily warming through the record
 
