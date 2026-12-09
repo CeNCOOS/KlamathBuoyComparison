@@ -1,0 +1,8 @@
+# GitHub Pages settings. README.md is served as the home page.
+title: Klamath Backyard Buoy comparisons
+description: Buoy temperature and waves off the Klamath River mouth, compared with tide, river, wave-model and satellite data
+theme: jekyll-theme-primer
+exclude:
+  - data
+  - environment.yml
+  - "*.py"
