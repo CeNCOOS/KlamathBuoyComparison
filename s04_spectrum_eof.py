@@ -15,7 +15,8 @@ Figures:
   1. Power spectrum of buoy temperature.
   2. The spectrum close up around one day and half a day, above the tide's.
   3. The leading EOF patterns by hour of day.
-  4. Every day by hour: measured, the daily warming mode, and the rest.
+  4. Every day by hour: measured (with the time of the higher high tide), the
+     daily warming mode, and the rest.
   5. The size of daily warming through the record.
 
 Run:  python s04_spectrum_eof.py [--refresh]
@@ -24,6 +25,7 @@ Run:  python s04_spectrum_eof.py [--refresh]
 import argparse
 
 import matplotlib.dates as mdates
+import matplotlib.patheffects as patheffects
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -89,6 +91,30 @@ def day_by_hour(table):
     anom = frame.pivot(index="day", columns="hour", values="anom").dropna()
     sst = frame.pivot(index="day", columns="hour", values="sst").reindex(anom.index)
     return anom, sst
+
+
+def higher_high_times(table, refresh=False):
+    """Clock time (PST) of each higher high tide: the taller of each pair of high tides.
+
+    Returns day and decimal hour, with a blank row wherever the line should
+    break: when the time wraps past midnight, or when the taller tide of the
+    pair switches from one high tide to the other.
+    """
+    hilo = c.load_high_low(
+        table.index[0] - pd.Timedelta(days=2), table.index[-1] + pd.Timedelta(days=2), refresh
+    )
+    high = hilo[hilo["type"] == "H"]
+    height = high["height"]
+    taller = high[(height > height.shift(1)) & (height > height.shift(-1))]
+    clock = (taller.index + PST).tz_localize(None)
+    out = pd.DataFrame({"day": clock.normalize(), "hour": clock.hour + clock.minute / 60})
+    jump = out["hour"].diff().abs() > 3
+    out.loc[jump, "segment"] = 1
+    out["segment"] = out["segment"].fillna(0).cumsum()
+    rows = []
+    for _, part in out.groupby("segment"):
+        rows += [part, pd.DataFrame({"day": [part["day"].iloc[-1]], "hour": [np.nan]})]
+    return pd.concat(rows, ignore_index=True)[["day", "hour"]]
 
 
 def eof(anom):
@@ -241,7 +267,7 @@ def fig3_patterns(patterns, share):
     c.save(fig, "s04_fig3_eof_patterns.png")
 
 
-def fig4_split(anom, patterns, amps):
+def fig4_split(anom, patterns, amps, high_tide):
     mode1 = np.outer(amps[0], patterns[0])
     panels = [
         ("Measured: temperature minus its daily average", anom.values),
@@ -258,6 +284,18 @@ def fig4_split(anom, patterns, amps):
         ax.set_title(title)
         ax.set_yticks([0, 6, 12, 18, 24], labels=["midnight", "6 am", "noon", "6 pm", "midnight"])
         ax.grid(False)
+    # Time of the higher high tide on the measured panel. Each day is one
+    # column, so the line sits at the middle of the column.
+    shown = high_tide[(high_tide["day"] >= anom.index[0]) & (high_tide["day"] <= anom.index[-1])]
+    axes[0].plot(
+        mdates.date2num(shown["day"]) + 0.5, shown["hour"], color=c.INK, lw=1.3,
+        path_effects=[patheffects.withStroke(linewidth=3, foreground="white")],
+    )
+    axes[0].annotate(
+        "Black line: time of the higher high tide", xy=(1, 1), xycoords="axes fraction",
+        xytext=(0, 6), textcoords="offset points", ha="right", va="bottom",
+        fontsize=9, color=c.INK_2,
+    )
     axes[1].set_ylabel("Hour of day (Pacific Standard Time)")
     axes[2].xaxis_date()
     axes[2].xaxis.set_major_locator(mdates.MonthLocator())
@@ -365,7 +403,7 @@ def main():
     fig1_spectrum(f, p_temp, ci, shares)
     fig2_sun_or_tide(f, p_temp, p_tide)
     fig3_patterns(patterns, share)
-    fig4_split(anom, patterns, amps)
+    fig4_split(anom, patterns, amps, higher_high_times(table, args.refresh))
     fig5_diel_size(sizes)
     print_summary(table, f, p_temp, p_tide, ci, segments, shares, share, sizes, patterns)
 
