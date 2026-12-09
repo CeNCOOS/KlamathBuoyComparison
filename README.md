@@ -3,11 +3,12 @@
 The [Klamath Backyard Buoy](https://erddap.backyardbuoys.org/erddap/tabledap/backyardbuoys_klamath.html)
 is a Sofar Spotter moored about 2 km off the mouth of the Klamath River in
 northern California. It reports water temperature and waves every hour. This
-page compares the buoy with other data sources to answer three questions:
+page compares the buoy with other data sources to answer four questions:
 
 1. Is warm water at the buoy tied to the river?
 2. How do the buoy's waves compare with a wave model and the nearest offshore buoy?
 3. Can satellite images show river water passing over the buoy?
+4. How much of the buoy's daily temperature swing is the sun?
 
 Data run from 30 June to 8 December 2026 (waves) and from 16 July (temperature).
 
@@ -16,6 +17,7 @@ Data run from 30 June to 8 December 2026 (waves) and from 16 July (temperature).
 [Temperature, tide and river](#temperature-tide-and-river) ·
 [Waves](#waves) ·
 [Satellite view of the river plume](#satellite-view-of-the-river-plume) ·
+[How much of the daily swing is the sun?](#how-much-of-the-daily-swing-is-the-sun) ·
 [Reproduce](#reproduce) ·
 [Credits and license](#credits-and-license)
 
@@ -30,7 +32,12 @@ Data run from 30 June to 8 December 2026 (waves) and from 16 July (temperature).
   warmer than the sea and cool when it is colder, which is what river water
   arriving after the ebb would do.
 - **Most hour-to-hour temperature change is the daily cycle, not the tide.**
-  In August the time of day explains 34% of it and the tide 11%.
+  In August the time of day explains 34% of it and the tide 11%. The
+  temperature spectrum agrees: its one sharp peak is at 24 hours, and the
+  tide's own 25.8-hour peak is missing.
+- **Daily warming fades with the season.** It averaged 1.6 °C from dawn to
+  afternoon in July, 0.8 °C in October, and was gone by mid-November. It makes
+  up 50 to 60% of the buoy's total daily swing from July to October.
 - **The CDIP MOP wave model matches the buoy well** (wave height correlation
   0.97, average difference 0.10 m). The offshore NDBC buoy reads 0.36 m higher
   on average.
@@ -219,6 +226,99 @@ satellites saw it. "At the buoy" is the single pixel that contains the buoy.
 The NIR-SWIR version of the product is used because it is the one meant for
 murky coastal water.
 
+## How much of the daily swing is the sun?
+
+The buoy's temperature rises and falls by 1 to 3 °C within most days. Some of
+that is the sun warming the surface (diel warming) and some is water moving
+past the buoy with the tide. Two methods pull them apart.
+
+### Power spectrum
+
+A power spectrum shows how much the temperature varies at each period. The sun
+repeats every 24.0 hours. The moon's tides repeat every 12.4 and 25.8 hours.
+
+![Power spectrum of buoy temperature](figures/s04_fig1_temperature_spectrum.png)
+
+Most of the variation (57%) is slower than two days: water masses and weather
+that last days to weeks. On top of that sit two peaks. The one at 24 hours
+holds 17% of the variation. The one near half a day holds 6%.
+
+![The spectrum close up around one day and half a day, above the tide's](figures/s04_fig2_spectrum_sun_or_tide.png)
+
+The close-up shows which peaks belong to the sun.
+
+- **Around one day.** The tide has two peaks, at 25.8 and 23.9 hours. The
+  23.9-hour one cannot be told from the sun's 24.0 hours in a record this
+  long, but the 25.8-hour one can. Temperature has no peak at 25.8 hours: the
+  value there (0.23) is within the noise of the background (0.11). If the tide
+  moved temperature as much at 23.9 hours as at 25.8, it would supply at most
+  about 14% of the 24-hour peak. The rest is the sun.
+- **Around half a day.** The tide is ten times stronger at 12.4 hours than at
+  12.0. Temperature is about equal at the two. So the 12.0-hour peak is mostly
+  the sun again (a daily cycle that is not a smooth wave repeats at 12 hours
+  too), and the 12.4-hour peak is the tide's real mark on temperature. It is
+  about six times smaller than the 24-hour peak.
+
+### EOF by hour of day
+
+Each day is laid out as 24 hourly temperatures, each minus that day's average.
+An EOF then finds the within-day shapes that repeat most across the 144 days,
+and how strongly each shape shows on each day.
+
+![The three leading EOF patterns by hour of day](figures/s04_fig3_eof_patterns.png)
+
+Mode 1 holds 53% of the within-day variation. It is the daily warming cycle:
+coolest near 5 am and warmest near 2 pm standard time (6 am and 3 pm on summer
+clocks). Modes 2 and 3 hold 16% and 7%. They are not clean. They mix the tide,
+which arrives about 50 minutes later each day, with weather.
+
+![Every day by hour: measured, the daily warming mode, and the rest](figures/s04_fig4_day_by_hour_split.png)
+
+The top panel is the measurement. The middle panel is mode 1 alone: the same
+shape every day, stronger or weaker. The bottom panel is what is left. It has
+no steady time of day, which is what the tide and passing water masses would
+leave.
+
+### The size of daily warming through the record
+
+![Total daily swing and the daily warming part, July to December](figures/s04_fig5_daily_warming_size.png)
+
+| Month | Total daily swing (°C) | Daily warming (°C) |
+|---|---|---|
+| July (from the 17th) | 3.0 | 1.6 |
+| August | 2.6 | 1.3 |
+| September | 1.9 | 1.1 |
+| October | 1.4 | 0.8 |
+| November | 1.0 | 0.1 |
+
+- **Daily warming is 50 to 60% of the total swing from July to October.** The
+  rest is the tide, weather and passing water.
+- **It fades steadily and is gone by mid-November.** The 15-day average
+  reaches zero on 14 November and stays there.
+- **After that the buoy still swings by 1 to 1.5 °C a day, but not on the
+  sun's schedule.** This is when the first large storm arrived (14 November),
+  the river rose (16 November) and the satellite shows the river plume over
+  the buoy.
+
+**Limits.** On any one day a tidal change that happens to fall in the
+afternoon is counted as daily warming, and one that falls at dawn is counted
+against it. That is why single days scatter, and why 18% of days come out
+below zero. The 15-day average spans one spring-neap cycle, so this averages
+out. Shorter days, more cloud and bigger waves all arrive together in autumn,
+so this record cannot say which one ends the daily warming. The spectrum
+treats the record as one piece, although the daily cycle is much stronger in
+summer than in autumn.
+
+**Method notes.** The spectrum uses Welch's method: eight half-overlapping
+30-day segments with a Hann window, which is just long enough to separate
+24.0 from 25.8 hours and 12.0 from 12.4 hours. The 95% range of any one point
+is 0.55 to 2.4 times its value. For the EOF, the daily average is the same
+25-hour centred average used above, days run midnight to midnight in Pacific
+Standard Time, and the average day is not removed first, so mode 1 holds the
+whole daily cycle rather than each day's departure from a typical day. "Daily
+warming" is mode 1's afternoon peak minus its dawn low on that day. "Total
+daily swing" is the warmest hour minus the coolest.
+
 ## Reproduce
 
 ```
@@ -228,6 +328,7 @@ python s00_site_map.py        # site map
 python s01_river_tides.py     # temperature, tide and river
 python s02_waves.py           # waves
 python s03_kd490_plume.py     # satellite Kd490
+python s04_spectrum_eof.py    # temperature spectrum and EOF by hour of day
 ```
 
 - Figures are written to `figures/`.
@@ -239,7 +340,7 @@ python s03_kd490_plume.py     # satellite Kd490
 - The first run of `s03_kd490_plume.py` downloads about ten minutes of
   satellite data.
 - `common.py` holds the data loaders, site coordinates and plot style shared
-  by all four scripts.
+  by all five scripts.
 
 The numbers quoted on this page are printed by the scripts each time they run.
 After a `--refresh`, check them against the text before publishing.

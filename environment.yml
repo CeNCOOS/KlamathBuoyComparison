@@ -6,6 +6,7 @@ dependencies:
   - numpy
   - pandas
   - matplotlib
+  - scipy     # power spectrum
   - requests
   - netcdf4   # CDIP MOP model over OPeNDAP
   - xarray    # satellite Kd490 images
