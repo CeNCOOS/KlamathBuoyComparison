@@ -37,7 +37,9 @@ Data run from 30 June to 8 December 2026 (waves) and from 16 July (temperature).
   tide's own 25.8-hour peak is missing.
 - **Daily warming fades with the season.** It averaged 1.6 °C from dawn to
   afternoon in July, 0.8 °C in October, and was gone by mid-November. It makes
-  up 50 to 60% of the buoy's total daily swing from July to October.
+  up 50 to 60% of the buoy's total daily swing from July to October. From
+  late November the buoy's temperature follows the tide instead: warmest near
+  the higher high tide and coolest around the lower low tide.
 - **The CDIP MOP wave model matches the buoy well** (wave height correlation
   0.97, average difference 0.10 m). The offshore NDBC buoy reads 0.36 m higher
   on average.
