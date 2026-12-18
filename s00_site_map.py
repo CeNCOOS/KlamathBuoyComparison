@@ -39,7 +39,7 @@ MOUTH = (-124.150, -123.955, 41.445, 41.575)
 
 
 def km_from_buoy(lat, lon):
-    """Great-circle distance from the Klamath buoy, km."""
+    """Great-circle distance from the Klamath-Yurok Buoy, km."""
     lat1, lon1, lat2, lon2 = np.radians([c.BUOY_LAT, c.BUOY_LON, lat, lon])
     a = np.sin((lat2 - lat1) / 2) ** 2
     a += np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
@@ -138,7 +138,7 @@ def main():
     mark(
         ax,
         "buoy",
-        text="Klamath buoy and\nnearby sites (see right)",
+        text="Klamath-Yurok Buoy and\nnearby sites (see right)",
         offset=(-24, 0),
         ha="right",
         va="center",
@@ -153,7 +153,7 @@ def main():
     scale_bar(ax, MOUTH, 2)
 
     fig.suptitle(
-        "Where the Klamath buoy and the comparison sources are",
+        "Where the Klamath-Yurok Buoy and the comparison sources are",
         x=0.01,
         y=1.0,
         ha="left",

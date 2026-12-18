@@ -1,4 +1,4 @@
-"""Section 2: how do waves at the Klamath buoy compare with other sources?
+"""Section 2: how do waves at the Klamath-Yurok Buoy compare with other sources?
 
 Compares the buoy's measured waves with two others:
 
@@ -9,7 +9,7 @@ Compares the buoy's measured waves with two others:
 Figures:
 
   1. Wave height from all three, whole record, with a wave rose for each.
-  2. Wave height from the model and from NDBC, each against the Klamath buoy.
+  2. Wave height from the model and from NDBC, each against the Klamath-Yurok Buoy.
   3. One month up close: wave height, peak period and peak direction.
 
 Run:  python s02_waves.py [--month 2026-11] [--refresh]
@@ -25,11 +25,11 @@ import pandas as pd
 
 import common as c
 
-# name, column prefix, color; drawn back to front so the Klamath buoy sits on top
+# name, column prefix, color; drawn back to front so the Klamath-Yurok Buoy sits on top
 SOURCES = [
     (c.NDBC_NAME, "ndbc", c.AQUA),
     (f"MOP model ({c.MOP_SITE})", "mop", c.ORANGE),
-    ("Klamath buoy", "buoy", c.BLUE),
+    ("Klamath-Yurok Buoy", "buoy", c.BLUE),
 ]
 
 # Wave roses: direction sectors (degrees) and wave-height classes (m)
@@ -74,7 +74,7 @@ def build_table(refresh=False):
 
 
 def compare(other, buoy, circular=False):
-    """How another source differs from the Klamath buoy over their shared hours."""
+    """How another source differs from the Klamath-Yurok Buoy over their shared hours."""
     d = pd.concat([other, buoy], axis=1).dropna()
     diff = d.iloc[:, 0] - d.iloc[:, 1]
     if circular:
@@ -198,7 +198,7 @@ def fig2_height_scatter(table):
             f"{st['hours']:,} hours, bias {c.signed(st['bias'])} m, "
             f"RMSE {st['rmse']:.2f} m, r = {st['r']:.2f}",
         )
-        ax.set_xlabel("Klamath buoy wave height (m)")
+        ax.set_xlabel("Klamath-Yurok Buoy wave height (m)")
         ax.set_ylabel(f"{name.split(' (')[0]} wave height (m)")
         ax.set_xlim(0, top)
         ax.set_ylim(0, top)
@@ -206,7 +206,7 @@ def fig2_height_scatter(table):
         ax.yaxis.set_tick_params(labelleft=True)
         ax.text(top * 0.98, top * 0.9, "equal", color=c.INK_2, fontsize=9, ha="right")
     fig.suptitle(
-        "Wave height against the Klamath buoy, hour by hour",
+        "Wave height against the Klamath-Yurok Buoy, hour by hour",
         x=0.01,
         y=0.98,
         ha="left",
@@ -255,7 +255,7 @@ def fig3_month(table, month):
 
 
 def print_summary(table):
-    print("\nDifference from the Klamath buoy (other source minus buoy)")
+    print("\nDifference from the Klamath-Yurok Buoy (other source minus buoy)")
     checks = [
         ("wave height (m)", "hs", "hs", False),
         ("peak period (s)", "tp", "tp", False),
@@ -269,7 +269,7 @@ def print_summary(table):
             rows.append({"measure": label, "source": name, **st})
     print(pd.DataFrame(rows).set_index(["measure", "source"]).round(2).to_string())
 
-    print("\nWave height difference by how big the waves were at the Klamath buoy")
+    print("\nWave height difference by how big the waves were at the Klamath-Yurok Buoy")
     size = pd.cut(
         table["buoy_hs"], [0, 2, 4, np.inf], labels=["under 2 m", "2 to 4 m", "over 4 m"]
     )

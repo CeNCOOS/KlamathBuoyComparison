@@ -1,4 +1,4 @@
-"""Section 1: is warm water at the Klamath buoy tied to the river?
+"""Section 1: is warm water at the Klamath-Yurok Buoy tied to the river?
 
 The river leaves the mouth on the ebb, so if the buoy sees river water its
 temperature should follow the tide. This script makes five figures:
@@ -134,7 +134,7 @@ def fig1_month(buoy, tide, month):
     ax1.plot(
         c.local_naive(b.index), b["daily_mean"], color=c.INK, lw=1.2, label="Daily average"
     )
-    ax1.set_title(f"Klamath buoy water temperature, {c.month_label(month)}")
+    ax1.set_title(f"Klamath-Yurok Buoy water temperature, {c.month_label(month)}")
     ax1.set_ylabel("°C")
     ax1.legend(loc="upper right", ncols=2)
     tide_panel(ax2, tide, start, end)

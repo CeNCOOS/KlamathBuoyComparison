@@ -1,4 +1,4 @@
-"""Shared data loading and plot styling for the Klamath Backyard Buoy comparisons.
+"""Shared data loading and plot styling for the Klamath Yurok Backyard Buoy comparisons.
 
 Downloads are cached as CSV in data/. A cached file is reused while it covers
 the dates asked for; pass refresh=True (or delete the file) to download again.
@@ -21,7 +21,7 @@ FIGURES = ROOT / "figures"
 
 LOCAL_TZ = "America/Los_Angeles"
 
-# Klamath Backyard Buoy (Sofar Spotter, moored at 41.540 N, 124.104 W)
+# Klamath Yurok Backyard Buoy (Sofar Spotter, moored at 41.540 N, 124.104 W)
 BUOY_URL = "https://erddap.backyardbuoys.org/erddap/tabledap/backyardbuoys_klamath.csv"
 BUOY_LAT, BUOY_LON = 41.5398, -124.1041
 # ERDDAP variable name -> short name used in this project
@@ -63,7 +63,7 @@ KD490_BOX = (-124.40, -124.03, 41.38, 41.72)  # west, east, south, north
 
 # Where everything is: key -> (label, what it provides, latitude, longitude)
 SITES = {
-    "buoy": ("Klamath buoy", "temperature and waves", BUOY_LAT, BUOY_LON),
+    "buoy": ("Klamath-Yurok Buoy", "temperature and waves", BUOY_LAT, BUOY_LON),
     "mop": (f"MOP model point {MOP_SITE}", "modelled waves", 41.54029, -124.09578),
     "ndbc": (NDBC_NAME, "offshore waves", 41.840, -124.382),
     "tide": (f"{TIDE_STATION_NAME} tide station", "predicted tide", 41.74561, -124.18439),

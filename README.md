@@ -1,8 +1,9 @@
-# Klamath Backyard Buoy comparisons
+# Klamath Yurok Backyard Buoy comparisons
 
-The [Klamath Backyard Buoy](https://erddap.backyardbuoys.org/erddap/tabledap/backyardbuoys_klamath.html)
+The [Klamath Yurok Backyard Buoy](https://erddap.backyardbuoys.org/erddap/tabledap/backyardbuoys_klamath.html)
 is a Sofar Spotter moored about 2 km off the mouth of the Klamath River in
-northern California. It reports water temperature and waves every hour. This
+northern California. The [Yurok Tribe Marine Department](https://www.yuroktribe.org/marine-department)
+runs the buoy as part of [Backyard Buoys](https://backyardbuoys.org). It reports water temperature and waves every hour. This
 page compares the buoy with other data sources to answer four questions:
 
 1. Is warm water at the buoy tied to the river?
@@ -48,11 +49,11 @@ Data run from 30 June to 8 December 2026 (waves) and from 16 July (temperature).
 
 ## Sites and data
 
-![Map of the Klamath buoy and the comparison sites](figures/s00_site_map.png)
+![Map of the Klamath-Yurok Buoy and the comparison sites](figures/s00_site_map.png)
 
 | Site | Provides | Distance from buoy | Source |
 |---|---|---|---|
-| Klamath buoy (41.540 N, 124.104 W) | temperature, waves | | Backyard Buoys ERDDAP |
+| Klamath-Yurok Buoy (41.540 N, 124.104 W) | temperature, waves | | Backyard Buoys ERDDAP |
 | Crescent City, NOAA 9419750 | predicted tide | 23.8 km | NOAA CO-OPS predictions |
 | USGS 11530500, Klamath River near Klamath | river flow, river temperature | 10.9 km | USGS daily values |
 | MOP point DN045 (15 m depth) | modelled waves | 0.7 km | CDIP MOP alongshore nowcast |
@@ -135,14 +136,14 @@ the nearest offshore wave buoy, NDBC 46027 St Georges (41 km northwest).
 
 The three sources rise and fall together. The offshore buoy runs higher in
 ordinary conditions. The roses show where the peak waves come from: at the
-Klamath buoy and in the model they arrive from a narrow arc between west and
+Klamath-Yurok Buoy and in the model they arrive from a narrow arc between west and
 west-northwest, while offshore the most common direction is northwest.
 
 ### Hour-by-hour agreement
 
-![Model and NDBC wave height against the Klamath buoy](figures/s02_fig2_wave_height_scatter.png)
+![Model and NDBC wave height against the Klamath-Yurok Buoy](figures/s02_fig2_wave_height_scatter.png)
 
-Differences from the Klamath buoy, hour by hour (other source minus buoy):
+Differences from the Klamath-Yurok Buoy, hour by hour (other source minus buoy):
 
 | | MOP model DN045 | NDBC 46027 |
 |---|---|---|
@@ -155,14 +156,14 @@ Differences from the Klamath buoy, hour by hour (other source minus buoy):
   bigger seas: 0.05 m low when buoy waves are under 2 m, 0.28 m low when they
   are over 4 m.
 - **The offshore buoy sees larger waves in ordinary conditions** (0.39 m
-  higher when the Klamath buoy reads under 2 m), as expected in deeper, more
+  higher when the Klamath-Yurok Buoy reads under 2 m), as expected in deeper, more
   exposed water.
 
 ### A stormy month up close
 
 ![November wave height, peak period and peak direction](figures/s02_fig3_month_height_period_direction.png)
 
-In the largest storm, on 14 November, the Klamath buoy peaked near 7.9 m while
+In the largest storm, on 14 November, the Klamath-Yurok Buoy peaked near 7.9 m while
 the model and the offshore buoy both reached about 10 m. Quality control did
 not remove any buoy data there. Possible causes worth checking are waves
 breaking at the buoy's depth, the limits of the mooring, or the model.
@@ -366,8 +367,8 @@ then serves this README as the home page, using the settings in `_config.yml`.
 
 Data come from their providers and remain theirs:
 
-- Klamath buoy: UC Davis Coastal Oceanography Group and the Yurok Marine
-  Department, through [Backyard Buoys](https://backyardbuoys.org/) and CeNCOOS.
+- Klamath Yurok Backyard Buoy: the [Yurok Tribe Marine Department](https://www.yuroktribe.org/marine-department)
+  and UC Davis Coastal Oceanography Group, through [Backyard Buoys](https://backyardbuoys.org/) and CeNCOOS.
 - Tide predictions: NOAA Center for Operational Oceanographic Products and
   Services.
 - River flow and temperature: U.S. Geological Survey.
