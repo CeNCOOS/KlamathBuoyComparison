@@ -55,6 +55,8 @@ cp embed/klamath_recent.png embed/status.json "$work/embed/"
     git init -q
     git checkout -q -b "$BRANCH"
     git add -A
+    # main's .gitignore keeps the plot out of main; here it is the point, so add it anyway
+    git add -f embed/klamath_recent.png embed/status.json
     git -c user.name="Klamath embed hourly job" -c user.email="klamath-embed@noreply.invalid" \
         commit -q -m "Site from main $sha with the plot of $(date -u '+%Y-%m-%d %H:%M UTC')"
     git push -q --force "$REPO" "$BRANCH"
