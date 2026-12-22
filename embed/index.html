@@ -8,60 +8,214 @@
 <!--
   Made to be shown inside an iframe on other sites; see "Embed the live plot" in the README:
   https://cencoos.github.io/KlamathBuoyComparison/#embed-the-live-plot
-  klamath_recent.png and status.json are rewritten every hour by deploy/publish_embed.sh.
+  data.json, klamath_recent.png and status.json are rewritten every hour by deploy/publish_embed.sh.
+  The page draws the plot from data.json with Plotly; if that cannot load, the static picture stays.
 -->
 <style>
-  html, body { margin: 0; padding: 0; background: #fff; }
-  body { font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #191919; }
-  figure { margin: 0; }
-  img { display: block; width: 100%; height: auto; }
-  figcaption { padding: 4px 8px 6px; color: #666; }
-  a { color: #1a62b8; }
+  html, body { margin: 0; padding: 0; background: #fff; height: 100%; }
+  body { font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #191919;
+         display: flex; flex-direction: column; }
+  header { padding: 8px 10px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+  h1 { font-size: 16px; margin: 0; }
+  .updated { color: #666; }
   .updated.stale { color: #b3261e; font-weight: 600; }
+  #charts { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 560px; }
+  #temperature { flex: 11 1 0; min-height: 300px; }
+  #water { flex: 10 1 0; min-height: 270px; }
+  #fallback img { display: block; width: 100%; height: auto; }
+  .hint { color: #666; font-size: 12px; padding: 0 10px; }
+  footer { padding: 4px 10px 8px; color: #666; font-size: 12px; }
+  a { color: #1a62b8; }
 </style>
 </head>
 <body>
-<figure>
+<header>
+  <h1>Past 30 days off the Klamath River <span style="font-weight: normal; color: #666;">(experimental)</span></h1>
+  <span class="updated" id="updated">Updated hourly.</span>
+</header>
+<div id="fallback">
   <a href="klamath_recent.png" target="_blank" rel="noopener">
     <img id="plot" src="klamath_recent.png" width="1723" height="1265"
          alt="Two panels covering the past 30 days off the Klamath River. Top: sea-surface temperature at the Klamath-Yurok Backyard Buoy and the CDIP Humboldt Bay North Spit buoy, with the NOAA WCOFS model and its 3-day forecast. Bottom: predicted and observed water level at Crescent City, and Klamath River discharge.">
   </a>
-  <figcaption>
-    <span class="updated" id="updated">Updated hourly.</span>
-    Klamath-Yurok Backyard Buoy run by the
-    <a href="https://www.yuroktribe.org/marine-department" target="_blank" rel="noopener">Yurok Tribe Marine Department</a>
-    with <a href="https://backyardbuoys.org" target="_blank" rel="noopener">Backyard Buoys</a>
-    (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>).
-    Data courtesy of <a href="https://cdip.ucsd.edu/" target="_blank" rel="noopener">CDIP</a> via
-    <a href="https://www.cencoos.org" target="_blank" rel="noopener">CeNCOOS</a>,
-    <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9419750" target="_blank" rel="noopener">NOAA tides</a>,
-    the <a href="https://tidesandcurrents.noaa.gov/ofs/wcofs/wcofs.html" target="_blank" rel="noopener">NOAA WCOFS model</a> and
-    <a href="https://waterdata.usgs.gov/monitoring-location/11530500/" target="_blank" rel="noopener">USGS</a>.
-    Not an official NOAA product.
-    <a href="https://cencoos.github.io/KlamathBuoyComparison/" target="_blank" rel="noopener">About these data</a>.
-  </figcaption>
-</figure>
+</div>
+<div id="charts" hidden>
+  <div id="temperature"></div>
+  <div id="water"></div>
+</div>
+<div class="hint" id="hint" hidden>Hover for values. Drag to zoom, double-click to zoom back out. Click a name in a legend to hide or show that line.</div>
+<footer>
+  Klamath-Yurok Backyard Buoy run by the
+  <a href="https://www.yuroktribe.org/marine-department" target="_blank" rel="noopener">Yurok Tribe Marine Department</a>
+  with <a href="https://backyardbuoys.org" target="_blank" rel="noopener">Backyard Buoys</a>
+  (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>).
+  Data courtesy of <a href="https://cdip.ucsd.edu/" target="_blank" rel="noopener">CDIP</a> (Scripps Institution of Oceanography) via
+  <a href="https://www.cencoos.org" target="_blank" rel="noopener">CeNCOOS</a>,
+  <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9419750" target="_blank" rel="noopener">NOAA tides</a>,
+  the <a href="https://tidesandcurrents.noaa.gov/ofs/wcofs/wcofs.html" target="_blank" rel="noopener">NOAA WCOFS model</a> and
+  <a href="https://waterdata.usgs.gov/monitoring-location/11530500/" target="_blank" rel="noopener">USGS</a> (provisional).
+  Not an official NOAA product.
+  <a href="https://cencoos.github.io/KlamathBuoyComparison/" target="_blank" rel="noopener">About these data</a>.
+</footer>
+
+<script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js"
+        integrity="sha384-wQ3lfCxuvLfhHGiSdHF5+e3NZ1zNwEMd8/nII+K7VKChF9llO/OwOcn/aVRkB7az"
+        crossorigin="anonymous"></script>
 <script>
-  // Show when the plot was made, flag it if the hourly update has stopped, and reload the
-  // picture every 15 minutes so a page left open stays current.
+// Draws the two panels from data.json with Plotly. Until it has (or if Plotly or the data cannot load),
+// the static picture of the same plot is shown instead.
+(function () {
   var STALE_HOURS = 3;
-  function refresh() {
-    fetch("status.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (s) {
-        var updated = new Date(s.updated_utc);
-        var hours = (Date.now() - updated) / 36e5;
-        var el = document.getElementById("updated");
-        el.textContent = "Updated " + updated.toLocaleString([], {
-          month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"
-        }) + (hours > STALE_HOURS ? " (not updated for " + Math.floor(hours) + " hours)." : ".");
-        el.className = "updated" + (hours > STALE_HOURS ? " stale" : "");
-        document.getElementById("plot").src = "klamath_recent.png?v=" + encodeURIComponent(s.updated_utc);
-      })
-      .catch(function () {});
+  var INK = "#191919", INK2 = "#666666", GRID = "#e7e7e7", AXIS = "#c2c2c2";
+  var BLUE = "#257de0", ORANGE = "#f47230", PINK = "#ee7fac", AQUA = "#00b894", TIDE = "#9a9a9a";
+  var FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+  var top = document.getElementById("temperature"), bottom = document.getElementById("water");
+  var zoomed = false;    // true while the reader has zoomed or panned the time axis
+  var syncing = false;   // true while one panel's time axis is being copied to the other
+
+  function toF(c) { return c == null ? null : Math.round((c * 1.8 + 32) * 100) / 100; }
+  function toC(f) { return (f - 32) / 1.8; }
+  function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
+
+  function showUpdated(utc) {
+    var updated = new Date(utc);
+    var hours = (Date.now() - updated) / 36e5;
+    var el = document.getElementById("updated");
+    el.textContent = "Updated " + updated.toLocaleString([], {
+      month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"
+    }) + (hours > STALE_HOURS ? " (not updated for " + Math.floor(hours) + " hours)" : "");
+    el.className = "updated" + (hours > STALE_HOURS ? " stale" : "");
   }
-  refresh();
-  setInterval(refresh, 15 * 60 * 1000);
+
+  function lineTrace(s, name, color, width, unit, digits, extra) {
+    return merge({
+      x: s.t, y: s.v, name: name, type: "scatter", mode: "lines", connectgaps: false,
+      line: { color: color, width: width },
+      hovertemplate: "%{y:," + digits + "} " + unit + "<extra>" + name + "</extra>"
+    }, extra || {});
+  }
+
+  // A temperature line: plotted in °F, with °C in the hover text.
+  function tempTrace(s, name, color, width, dash) {
+    return {
+      x: s.t, y: s.v.map(toF), customdata: s.v, name: name, type: "scatter", mode: "lines", connectgaps: false,
+      line: { color: color, width: width, dash: dash || "solid" },
+      hovertemplate: "%{y:.1f} °F (%{customdata:.1f} °C)<extra>" + name + "</extra>"
+    };
+  }
+
+  function axis(extra) {
+    return merge({ gridcolor: GRID, linecolor: AXIS, zeroline: false, tickfont: { color: INK2, size: 11 },
+                   title: { font: { color: INK2, size: 12 } } }, extra);
+  }
+
+  function layout(d, title, extra) {
+    return merge({
+      font: { family: FONT, color: INK, size: 12 },
+      title: { text: "<b>" + title + "</b>", x: 0, xref: "paper", xanchor: "left", y: 1, yref: "paper",
+               yanchor: "bottom", pad: { b: 8 }, font: { size: 13 } },
+      margin: { l: 62, r: 72, t: 36, b: 10 },
+      paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+      hovermode: "x unified",
+      hoverlabel: { bgcolor: "rgba(255,255,255,0.95)", bordercolor: AXIS, font: { size: 12 } },
+      // below the panel, wrapping onto more rows on narrow screens; Plotly makes room for it
+      legend: { orientation: "h", x: 0, xanchor: "left", y: -0.1, yanchor: "top", font: { size: 11 } },
+      xaxis: axis({ type: "date", range: [d.start, d.end], tickformat: "%b %-d",
+                    hoverformat: "%a %b %-d, %-I:%M %p", automargin: true }),
+      shapes: [
+        { type: "rect", xref: "x", yref: "paper", x0: d.now, x1: d.end, y0: 0, y1: 1, fillcolor: "#f4f4f4",
+          line: { width: 0 }, layer: "below" },
+        { type: "line", xref: "x", yref: "paper", x0: d.now, x1: d.now, y0: 0, y1: 1,
+          line: { color: AXIS, width: 1 } }
+      ],
+      annotations: [{ text: "now", xref: "x", yref: "paper", x: d.now, y: 1, xanchor: "left", yanchor: "top",
+                      showarrow: false, font: { size: 11, color: INK2 } }]
+    }, extra);
+  }
+
+  var CONFIG = { responsive: true, displaylogo: false,
+                 modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d", "toggleSpikelines"] };
+
+  function draw(d) {
+    var s = d.series;
+    var temps = [
+      tempTrace(s.cdip_c, "Humboldt Bay North Spit buoy (CDIP 168)", PINK, 1.5),
+      tempTrace(s.klamath_c, "Klamath-Yurok Buoy", BLUE, 1.5),
+      tempTrace(s.wcofs_nowcast_c, "WCOFS model at the Klamath buoy", ORANGE, 2.4),
+      tempTrace(s.wcofs_forecast_c, "WCOFS forecast (" + d.wcofs_run + " run)", ORANGE, 2.4, "dash"),
+      // Plotly draws an axis only if something is on it: an invisible point puts the °C scale on the right.
+      { x: [d.start], y: [0], yaxis: "y2", mode: "markers", marker: { opacity: 0 }, showlegend: false,
+        hoverinfo: "skip" }
+    ];
+    var water = [
+      lineTrace(s.tide_predicted_ft, "Predicted tide", TIDE, 1.1, "ft", ".1f"),
+      lineTrace(s.water_level_verified_ft, "Observed, verified", INK, 1.1, "ft", ".1f"),
+      lineTrace(s.water_level_preliminary_ft, "Observed, preliminary", INK, 1.1, "ft", ".1f",
+                { line: { color: INK, width: 1.1, dash: "dot" }, opacity: 0.6 }),
+      lineTrace(s.river_cfs, "Klamath River discharge", AQUA, 2.4, "cfs", ".0f", { yaxis: "y2" })
+    ];
+
+    document.getElementById("fallback").hidden = true;
+    document.getElementById("charts").hidden = false;
+    zoomed = false;
+    return Promise.all([
+      Plotly.newPlot(top, temps, layout(d, "Sea-surface temperature", {
+        yaxis: axis({ title: { text: "°F", font: { color: INK2, size: 12 } } }),
+        yaxis2: axis({ overlaying: "y", side: "right", showgrid: false, title: { text: "°C", font: { color: INK2, size: 12 } } })
+      }), CONFIG),
+      Plotly.newPlot(bottom, water, layout(d, "Water level at Crescent City and Klamath River discharge", {
+        yaxis: axis({ title: { text: "Water level (ft above MLLW)", font: { color: INK2, size: 12 } } }),
+        yaxis2: axis({ overlaying: "y", side: "right", showgrid: false, rangemode: "tozero", linecolor: AQUA,
+                       tickformat: ",.0f", tickfont: { color: AQUA, size: 11 },
+                       title: { text: "River discharge (cfs)", font: { color: AQUA, size: 12 } } })
+      }), CONFIG)
+    ]).then(function () {
+      document.getElementById("hint").hidden = false;
+      syncCelsius();
+      if (!top._klamathHooked) {
+        top.on("plotly_relayout", function (e) { onRelayout(top, bottom, e); });
+        bottom.on("plotly_relayout", function (e) { onRelayout(bottom, top, e); });
+        top._klamathHooked = true;
+      }
+    });
+  }
+
+  // Keep the °C scale on the right lined up with the °F scale on the left.
+  function syncCelsius() {
+    var r = top._fullLayout.yaxis.range;
+    return Plotly.relayout(top, { "yaxis2.range": [toC(r[0]), toC(r[1])] });
+  }
+
+  // Zooming or panning time in one panel does the same in the other.
+  function onRelayout(from, to, e) {
+    var keys = Object.keys(e || {});
+    if (syncing || keys.every(function (k) { return k.indexOf("yaxis2") === 0; })) return;
+    if (from === top) syncCelsius();
+    var update = null;
+    if ("xaxis.range[0]" in e) update = { "xaxis.range": [e["xaxis.range[0]"], e["xaxis.range[1]"]] };
+    else if ("xaxis.range" in e) update = { "xaxis.range": e["xaxis.range"] };
+    else if (e["xaxis.autorange"]) update = { "xaxis.range": from._fullLayout.xaxis.range.slice() };
+    if (!update) return;
+    zoomed = !e["xaxis.autorange"];
+    syncing = true;
+    Plotly.relayout(to, update).then(function () { syncing = false; if (to === top) syncCelsius(); });
+  }
+
+  function load() {
+    fetch("data.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        showUpdated(d.updated_utc);
+        if (window.Plotly) return draw(d);
+        document.getElementById("plot").src = "klamath_recent.png?v=" + encodeURIComponent(d.updated_utc);
+      })
+      .catch(function (err) { if (window.console) console.warn("Klamath plot:", err); });
+  }
+
+  load();
+  // Reload the data every 30 minutes, unless the reader is zoomed in (then leave their view alone).
+  setInterval(function () { if (!zoomed) load(); }, 30 * 60 * 1000);
+})();
 </script>
 </body>
 </html>

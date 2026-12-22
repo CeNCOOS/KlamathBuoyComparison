@@ -6,7 +6,7 @@
 # hourly pictures never pile up in the history. main itself is never pushed to.
 #
 #   1. bring the checkout up to date with main (fast-forward only)
-#   2. draw embed/klamath_recent.png and embed/status.json (s06 --embed)
+#   2. draw embed/klamath_recent.png, data.json and status.json (s06 --embed)
 #   3. copy main's files and the plot to a temporary folder, commit, force-push to gh-pages
 #
 # If any step fails the script stops there, and the published plot stays as it was.
@@ -53,14 +53,14 @@ sha=$(git rev-parse --short HEAD)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 git archive HEAD | tar -x -C "$work"
-cp embed/klamath_recent.png embed/status.json "$work/embed/"
+cp embed/klamath_recent.png embed/data.json embed/status.json "$work/embed/"
 (
     cd "$work"
     git init -q
     git checkout -q -b "$BRANCH"
     git add -A
     # main's .gitignore keeps the plot out of main; here it is the point, so add it anyway
-    git add -f embed/klamath_recent.png embed/status.json
+    git add -f embed/klamath_recent.png embed/data.json embed/status.json
     git -c user.name="Klamath embed hourly job" -c user.email="klamath-embed@noreply.invalid" \
         commit -q -m "Site from main $sha with the plot of $(date -u '+%Y-%m-%d %H:%M UTC')"
     git push -q --force "$REPO" "$BRANCH"

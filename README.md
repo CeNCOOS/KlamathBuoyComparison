@@ -342,25 +342,32 @@ Humboldt Bay North Spit buoy, with the NOAA WCOFS ocean model and its 3-day
 forecast; Crescent City water level, predicted and observed; and Klamath River
 discharge. It is experimental: the model comparison is still being checked.
 
+The page is interactive: hover to read every line's value at one time (in °F
+and °C for temperature), drag to zoom (both panels follow), double-click to
+zoom back out, and click a legend entry to hide or show that line. It draws
+from [`data.json`](https://cencoos.github.io/KlamathBuoyComparison/embed/data.json),
+rewritten each hour, using [Plotly](https://plotly.com/javascript/) loaded from
+its CDN; if that cannot load, the page shows the static picture instead.
+
 **[See it live](https://cencoos.github.io/KlamathBuoyComparison/embed/)**
 
 To show it on your own website, copy one of these into your page's HTML.
 
-**As a frame** (updates itself while the page is open, with the credits and
-links underneath):
+**As a frame** (interactive, updates itself while the page is open, with the
+credits and links underneath):
 
 ```html
 <iframe src="https://cencoos.github.io/KlamathBuoyComparison/embed/"
         title="Klamath River ocean conditions, past 30 days"
-        style="width: 100%; max-width: 1000px; aspect-ratio: 5 / 4; border: 0;"
+        style="width: 100%; height: 780px; border: 0;"
         loading="lazy"></iframe>
 ```
 
-On narrow screens the credits can need more room than `aspect-ratio: 5 / 4`
-leaves; use `5 / 4.6`, or a fixed `height`, if they are cut off.
+The two panels stretch to fill the frame's height, so `height` can be changed
+to suit the page; below about 720px the credits start to need scrolling.
 
-**As a picture** (for sites that do not allow frames). Keep the credit line
-with it:
+**As a picture** (not interactive; for sites that do not allow frames or
+scripts). Keep the credit line with it:
 
 ```html
 <a href="https://cencoos.github.io/KlamathBuoyComparison/embed/">

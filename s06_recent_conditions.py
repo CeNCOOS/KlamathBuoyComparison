@@ -16,7 +16,7 @@ Two panels sharing one time axis:
 The tide predictions run 3 days past now; everything else stops at now.
 
 Run:  python s06_recent_conditions.py                # figures/s06_fig1_recent_conditions.png
-      python s06_recent_conditions.py --embed embed  # embed/klamath_recent.png and embed/status.json
+      python s06_recent_conditions.py --embed embed  # embed/klamath_recent.png, data.json and status.json
 
 The WCOFS line needs the WCOFS conda environment (xarray, zarr, h5py, ...);
 without it the figure is drawn without the model. With --embed the model is
@@ -24,7 +24,8 @@ required: if anything fails, nothing is written, so the last good plot stays.
 
 --embed is the hourly job behind the embeddable plot (embed/index.html and
 deploy/publish_embed.sh). It writes the full data credits and the time of the
-update into the image, so the picture stands on its own wherever it is shown.
+update into the image, so the picture stands on its own wherever it is shown,
+and the same series as data.json for the interactive version of the page.
 """
 
 import argparse
@@ -130,6 +131,14 @@ def wcofs_temperature():
     model, run = wc.model_series(ds, zarr_run, nc_run, cells)
     model.index = model.index.tz_localize("UTC")
     return model.loc[T0:], run
+
+
+def series_json(series, digits, gap_hours=3):
+    """{"t": Pacific local times, "v": values} for the interactive plot; a null breaks the line at each gap."""
+    s = with_breaks(series, gap_hours)
+    times = c.local_naive(s.index).strftime("%Y-%m-%dT%H:%M")
+    values = [None if np.isnan(v) else round(float(v), digits) for v in s.values]
+    return {"t": list(times), "v": values}
 
 
 # ---------------------------------------------------------------- plot ----
@@ -266,9 +275,32 @@ def main(embed_dir=None):
         },
     }
     (out / ".status.json.tmp").write_text(json.dumps(status, indent=2) + "\n")
+
+    # The interactive page draws from this. Times are Pacific local time, so every reader sees the same clock.
+    nowcast = model[model.kind == "nowcast"].value
+    forecast = pd.concat([nowcast.iloc[-1:], model[model.kind == "forecast"].value])
+    local = lambda t: f"{c.local_naive(pd.DatetimeIndex([t]))[0]:%Y-%m-%dT%H:%M}"
+    data = {
+        "updated_utc": status["updated_utc"],
+        "start": local(T0), "now": local(NOW), "end": local(T1),
+        "wcofs_run": f"{run:%b %-d}",
+        "series": {
+            "klamath_c": series_json(klamath, 2),
+            "cdip_c": series_json(cdip, 2),
+            "wcofs_nowcast_c": series_json(nowcast, 2, gap_hours=6),
+            "wcofs_forecast_c": series_json(forecast, 2, gap_hours=6),
+            "tide_predicted_ft": series_json(pred, 2),
+            "water_level_verified_ft": series_json(verified, 2),
+            "water_level_preliminary_ft": series_json(prelim, 2),
+            "river_cfs": series_json(river, 0),
+        },
+    }
+    (out / ".data.json.tmp").write_text(json.dumps(data, separators=(",", ":")))
+
     (out / f".{EMBED_PNG}.tmp").replace(out / EMBED_PNG)
+    (out / ".data.json.tmp").replace(out / "data.json")
     (out / ".status.json.tmp").replace(out / "status.json")
-    print(f"  wrote {out / EMBED_PNG} and {out / 'status.json'}")
+    print(f"  wrote {out / EMBED_PNG}, {out / 'data.json'} and {out / 'status.json'}")
 
 
 if __name__ == "__main__":
