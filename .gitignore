@@ -24,3 +24,9 @@ Gemfile.lock
 .idea/
 .vscode/
 *.swp
+
+# The embeddable plot is drawn hourly on the server and published on the gh-pages branch only.
+embed/klamath_recent.png
+embed/status.json
+embed/.*.tmp
+.publish.lock

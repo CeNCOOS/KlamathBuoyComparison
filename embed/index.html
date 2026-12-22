@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klamath River ocean conditions, past 30 days</title>
+<meta name="description" content="Sea-surface temperature at the Klamath-Yurok Backyard Buoy with the NOAA WCOFS model, Crescent City water level and Klamath River discharge. Updated hourly.">
+<!--
+  Made to be shown inside an iframe on other sites; see "Embed the live plot" in the README:
+  https://cencoos.github.io/KlamathBuoyComparison/#embed-the-live-plot
+  klamath_recent.png and status.json are rewritten every hour by deploy/publish_embed.sh.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #191919; }
+  figure { margin: 0; }
+  img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 4px 8px 6px; color: #666; }
+  a { color: #1a62b8; }
+  .updated.stale { color: #b3261e; font-weight: 600; }
+</style>
+</head>
+<body>
+<figure>
+  <a href="klamath_recent.png" target="_blank" rel="noopener">
+    <img id="plot" src="klamath_recent.png" width="1723" height="1265"
+         alt="Two panels covering the past 30 days off the Klamath River. Top: sea-surface temperature at the Klamath-Yurok Backyard Buoy and the CDIP Humboldt Bay North Spit buoy, with the NOAA WCOFS model and its 3-day forecast. Bottom: predicted and observed water level at Crescent City, and Klamath River discharge.">
+  </a>
+  <figcaption>
+    <span class="updated" id="updated">Updated hourly.</span>
+    Klamath-Yurok Backyard Buoy run by the
+    <a href="https://www.yuroktribe.org/marine-department" target="_blank" rel="noopener">Yurok Tribe Marine Department</a>
+    with <a href="https://backyardbuoys.org" target="_blank" rel="noopener">Backyard Buoys</a>
+    (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>).
+    Data courtesy of <a href="https://cdip.ucsd.edu/" target="_blank" rel="noopener">CDIP</a> via
+    <a href="https://www.cencoos.org" target="_blank" rel="noopener">CeNCOOS</a>,
+    <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9419750" target="_blank" rel="noopener">NOAA tides</a>,
+    the <a href="https://tidesandcurrents.noaa.gov/ofs/wcofs/wcofs.html" target="_blank" rel="noopener">NOAA WCOFS model</a> and
+    <a href="https://waterdata.usgs.gov/monitoring-location/11530500/" target="_blank" rel="noopener">USGS</a>.
+    Not an official NOAA product.
+    <a href="https://cencoos.github.io/KlamathBuoyComparison/" target="_blank" rel="noopener">About these data</a>.
+  </figcaption>
+</figure>
+<script>
+  // Show when the plot was made, flag it if the hourly update has stopped, and reload the
+  // picture every 15 minutes so a page left open stays current.
+  var STALE_HOURS = 3;
+  function refresh() {
+    fetch("status.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (s) {
+        var updated = new Date(s.updated_utc);
+        var hours = (Date.now() - updated) / 36e5;
+        var el = document.getElementById("updated");
+        el.textContent = "Updated " + updated.toLocaleString([], {
+          month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"
+        }) + (hours > STALE_HOURS ? " (not updated for " + Math.floor(hours) + " hours)." : ".");
+        el.className = "updated" + (hours > STALE_HOURS ? " stale" : "");
+        document.getElementById("plot").src = "klamath_recent.png?v=" + encodeURIComponent(s.updated_utc);
+      })
+      .catch(function () {});
+  }
+  refresh();
+  setInterval(refresh, 15 * 60 * 1000);
+</script>
+</body>
+</html>

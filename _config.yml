@@ -6,3 +6,4 @@ exclude:
   - data
   - environment.yml
   - "*.py"
+  - deploy

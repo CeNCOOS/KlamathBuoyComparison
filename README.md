@@ -19,6 +19,7 @@ Data run from 30 June to 8 December 2026 (waves) and from 16 July (temperature).
 [Waves](#waves) ·
 [Satellite view of the river plume](#satellite-view-of-the-river-plume) ·
 [How much of the daily swing is the sun?](#how-much-of-the-daily-swing-is-the-sun) ·
+[Embed the live plot](#embed-the-live-plot) ·
 [Reproduce](#reproduce) ·
 [Credits and license](#credits-and-license)
 
@@ -333,6 +334,56 @@ whole daily cycle rather than each day's departure from a typical day. "Daily
 warming" is mode 1's afternoon peak minus its dawn low on that day. "Total
 daily swing" is the warmest hour minus the coolest.
 
+## Embed the live plot
+
+An hourly-updated plot of the past 30 days off the Klamath River:
+sea-surface temperature at the Klamath-Yurok Backyard Buoy and the CDIP
+Humboldt Bay North Spit buoy, with the NOAA WCOFS ocean model and its 3-day
+forecast; Crescent City water level, predicted and observed; and Klamath River
+discharge. It is experimental: the model comparison is still being checked.
+
+**[See it live](https://cencoos.github.io/KlamathBuoyComparison/embed/)**
+
+To show it on your own website, copy one of these into your page's HTML.
+
+**As a frame** (updates itself while the page is open, with the credits and
+links underneath):
+
+```html
+<iframe src="https://cencoos.github.io/KlamathBuoyComparison/embed/"
+        title="Klamath River ocean conditions, past 30 days"
+        style="width: 100%; max-width: 1000px; aspect-ratio: 5 / 4; border: 0;"
+        loading="lazy"></iframe>
+```
+
+On narrow screens the credits can need more room than `aspect-ratio: 5 / 4`
+leaves; use `5 / 4.6`, or a fixed `height`, if they are cut off.
+
+**As a picture** (for sites that do not allow frames). Keep the credit line
+with it:
+
+```html
+<a href="https://cencoos.github.io/KlamathBuoyComparison/embed/">
+  <img src="https://cencoos.github.io/KlamathBuoyComparison/embed/klamath_recent.png"
+       alt="Past 30 days off the Klamath River: sea-surface temperature at the Klamath-Yurok Backyard Buoy and the Humboldt Bay buoy with the NOAA WCOFS model, Crescent City water level and Klamath River discharge"
+       style="width: 100%; max-width: 1000px; height: auto;">
+</a>
+<p>Klamath-Yurok Backyard Buoy run by the
+  <a href="https://www.yuroktribe.org/marine-department">Yurok Tribe Marine Department</a> with
+  <a href="https://backyardbuoys.org">Backyard Buoys</a>
+  (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).
+  Data courtesy of <a href="https://cdip.ucsd.edu/">CDIP</a>, NOAA and USGS.
+  Not an official NOAA product.</p>
+```
+
+The time of the last update is printed in the top right of the picture. The
+latest values are also in
+[`status.json`](https://cencoos.github.io/KlamathBuoyComparison/embed/status.json).
+
+**Terms.** The buoy data are licensed CC BY-NC 4.0: the plot may be shown on
+non-commercial sites, with the credits. CDIP asks web pages showing its data
+to link to [cdip.ucsd.edu](https://cdip.ucsd.edu/); both snippets do.
+
 ## Reproduce
 
 ```
@@ -359,9 +410,52 @@ python s04_spectrum_eof.py    # temperature spectrum and EOF by hour of day
 The numbers quoted on this page are printed by the scripts each time they run.
 After a `--refresh`, check them against the text before publishing.
 
-**Serving this page.** In the GitHub repository settings, open Pages, choose
-"Deploy from a branch", and pick the main branch and the root folder. GitHub
-then serves this README as the home page, using the settings in `_config.yml`.
+Two experimental scripts are not part of the page above. They need the
+[WCOFS environment](https://github.com/CeNCOOS/wcofs-temperature-forecast#setup)
+(`xarray`, `zarr`, `h5py`, `s3fs`, `cartopy`, `cmocean`):
+
+```
+python s05_wcofs_recent.py             # buoy against WCOFS, with a map of the model cells
+python s06_recent_conditions.py        # the two-panel plot behind the embed
+python s06_recent_conditions.py --embed embed   # the embeddable version, into embed/
+```
+
+**Serving this page.** GitHub Pages serves the `gh-pages` branch (repository
+settings, Pages, "Deploy from a branch", `gh-pages`, root folder). Nobody
+edits that branch: the hourly job below rebuilds it from main plus the newest
+plot. Changes pushed to main appear on the site at the next hourly run. GitHub
+serves this README as the home page, using the settings in `_config.yml`.
+
+### Hourly update
+
+`deploy/publish_embed.sh` runs every hour on concave. It brings the checkout up
+to date with main, draws the plot with `s06_recent_conditions.py --embed`, and
+replaces the `gh-pages` branch with one commit holding main's files and the new
+plot, so the hourly pictures never build up in the history. If any step fails
+it stops, and the plot already published stays; the embed page marks the time
+in red once the plot is more than 3 hours old.
+
+On concave the checkout is `~/klamath-buoy/KlamathBuoyComparison`, the Python
+environment is `~/anaconda3/envs/klamath-embed`, and the deploy key (write
+access to this repository only) is `~/.ssh/klamath_buoy_pages`. The crontab
+line:
+
+```
+25 * * * * KLAMATH_PYTHON=/home/pdaniel/anaconda3/envs/klamath-embed/bin/python KLAMATH_PAGES_KEY=/home/pdaniel/.ssh/klamath_buoy_pages /home/pdaniel/klamath-buoy/KlamathBuoyComparison/deploy/publish_embed.sh > /home/pdaniel/klamath-buoy/embed.log 2>&1
+```
+
+The log is overwritten each run. A run takes about a minute.
+
+To set it up on another machine:
+
+```
+git clone https://github.com/CeNCOOS/KlamathBuoyComparison.git
+conda create -n klamath-embed --override-channels -c conda-forge python=3.12 pip
+conda activate klamath-embed
+python -s -m pip install xarray "zarr>=3" s3fs fsspec aiohttp h5py numpy pandas matplotlib cartopy shapely cmocean requests
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/klamath_buoy_pages
+# add ~/.ssh/klamath_buoy_pages.pub to the repository as a deploy key with write access
+```
 
 ## Credits and license
 
@@ -376,6 +470,10 @@ Data come from their providers and remain theirs:
   Oceanography.
 - Offshore buoy: NOAA National Data Buoy Center.
 - Satellite Kd490: NOAA CoastWatch.
+- Humboldt Bay North Spit buoy (embed only): CDIP, Scripps Institution of
+  Oceanography, via CeNCOOS.
+- Ocean model (experimental scripts and embed): NOAA West Coast Operational
+  Forecast System (WCOFS). Not an official NOAA product.
 - Basemap: Esri Light Gray Canvas.
 
 The code in this repository is released under the MIT No Attribution license;
