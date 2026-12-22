@@ -34,12 +34,16 @@ if ! flock -n 9; then
     exit 0
 fi
 
-echo "== $(date -u '+%Y-%m-%d %H:%M:%S UTC') klamath embed"
+[ -z "${KLAMATH_UPDATED:-}" ] && echo "== $(date -u '+%Y-%m-%d %H:%M:%S UTC') klamath embed"
 # BatchMode: fail at once instead of waiting for a password that cron can never type.
 export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=20 -i $KEY -o IdentitiesOnly=yes"
 
-git fetch -q "$REPO" main
-git merge -q --ff-only FETCH_HEAD
+if [ -z "${KLAMATH_UPDATED:-}" ]; then
+    git fetch -q "$REPO" main
+    git merge -q --ff-only FETCH_HEAD
+    # The merge may have changed this script while it runs; start again with the new copy.
+    KLAMATH_UPDATED=1 exec "$0" "$@"
+fi
 echo "main at $(git log -1 --format='%h %s')"
 
 # -s: ignore packages in ~/.local, which would otherwise come before the environment's
