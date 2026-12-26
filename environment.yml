@@ -1,0 +1,13 @@
+name: klamath-buoy
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - pandas
+  - matplotlib
+  - scipy     # power spectrum
+  - requests
+  - netcdf4   # CDIP MOP model over OPeNDAP
+  - xarray    # satellite Kd490 images
+  - cartopy   # site map
