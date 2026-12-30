@@ -1,0 +1,19 @@
+{
+  "updated_utc": "2026-12-30T23:25:04Z",
+  "window_start_utc": "2026-11-30T23:00:00Z",
+  "wcofs_run_utc": "2026-12-30T03:00:00Z",
+  "latest": {
+    "klamath_buoy_c": {
+      "time_utc": "2026-12-30T22:30:00Z",
+      "value": 11.14
+    },
+    "cdip_168_c": {
+      "time_utc": "2026-12-30T22:58:20Z",
+      "value": 14.3
+    },
+    "river_cfs": {
+      "time_utc": "2026-12-30T20:30:00Z",
+      "value": 31700
+    }
+  }
+}
